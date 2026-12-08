@@ -1,0 +1,28 @@
+# Ingest pipeline image (Dockerfile.pipeline): runtime only, every package pinned including transitive ones.
+# Resolved on python:3.12-slim-bookworm from the runtime pins in requirements.txt. scikit-learn, scipy, lightgbm,
+# pyarrow (and joblib, cloudpickle, narwhals, threadpoolctl) are for the derived refresh: tyre degradation,
+# podium odds, insight tables.
+boto3==1.43.119
+botocore==1.43.127
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cloudpickle==3.1.2
+idna==3.20
+jmespath==1.1.0
+joblib==1.6.0
+lightgbm==4.7.0
+narwhals==2.28.0
+numpy==2.5.5
+pandas==2.3.3
+pyarrow==26.0.0
+PyMySQL==1.2.3
+python-dateutil==2.9.0.post0
+pytz==2026.6
+requests==2.33.1
+s3transfer==0.19.3
+scikit-learn==1.9.1
+scipy==1.18.1
+six==1.17.0
+threadpoolctl==3.7.0
+tzdata==2026.6
+urllib3==2.8.0

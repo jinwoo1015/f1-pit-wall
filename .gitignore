@@ -1,0 +1,21 @@
+# --- Python ---
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- Caches ---
+.fastf1_cache/
+
+# --- Data (Do not commit) ---
+data/
+archive/
+
+# --- OS / IDE ---
+.DS_Store
+.vscode/
+# --- Local settings and builds ---
+.env
+.venv/
+web/node_modules/
+web/dist/
+web/dist-demo/

@@ -1,0 +1,72 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteBronze",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::your-f1-bucket/bronze/*"
+    },
+    {
+      "Sid": "ListBronze",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::your-f1-bucket",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "bronze/*",
+            "bronze_history/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ArchiveReplacedSeasonFiles",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::your-f1-bucket/bronze_history/*"
+    },
+    {
+      "Sid": "PublishDerived",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::your-f1-bucket/derived/*"
+    },
+    {
+      "Sid": "WriteLeaderboard",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:PutItem",
+        "dynamodb:BatchWriteItem"
+      ],
+      "Resource": "arn:aws:dynamodb:us-east-1:123456789012:table/f1-lap-leaderboard"
+    },
+    {
+      "Sid": "ReadDatabaseSecret",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": [
+        "arn:aws:secretsmanager:us-east-1:123456789012:secret:rds!db-EXAMPLE-*"
+      ]
+    },
+    {
+      "Sid": "DecryptDatabaseSecret",
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:us-east-1:123456789012:key/EXAMPLE-KEY-ID",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "secretsmanager.us-east-1.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

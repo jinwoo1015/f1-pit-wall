@@ -1,0 +1,20 @@
+# Runtime (tested with Python 3.12)
+pandas==2.3.3
+requests==2.33.1
+boto3==1.43.119
+PyMySQL==1.2.3
+fastapi==0.165.1
+uvicorn==0.55.0
+python-dotenv==1.2.4
+
+# Tests (CI only)
+pytest==9.1.1
+moto[dynamodb]==5.2.5
+httpx==0.29.0
+
+# Modelling POC (src/features, src/models, src/strategy)
+numpy
+scipy
+scikit-learn
+lightgbm
+pyarrow

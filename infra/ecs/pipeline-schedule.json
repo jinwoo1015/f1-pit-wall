@@ -1,0 +1,23 @@
+{
+  "Rule": "race-strategy-weekly-refresh",
+  "Targets": [
+    {
+      "Id": "pipeline",
+      "Arn": "arn:aws:ecs:us-east-1:123456789012:cluster/race-strategy",
+      "RoleArn": "arn:aws:iam::123456789012:role/race-strategy-events",
+      "EcsParameters": {
+        "TaskDefinitionArn": "arn:aws:ecs:us-east-1:123456789012:task-definition/race-strategy-pipeline",
+        "TaskCount": 1,
+        "LaunchType": "FARGATE",
+        "NetworkConfiguration": {
+          "awsvpcConfiguration": {
+            "Subnets": ["subnet-EXAMPLE1", "subnet-EXAMPLE2"],
+            "SecurityGroups": ["sg-EXAMPLE"],
+            "AssignPublicIp": "ENABLED"
+          }
+        }
+      },
+      "RetryPolicy": {"MaximumRetryAttempts": 2, "MaximumEventAgeInSeconds": 3600}
+    }
+  ]
+}

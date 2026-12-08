@@ -1,0 +1,58 @@
+{
+  "family": "race-strategy-pipeline",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "networkMode": "awsvpc",
+  "cpu": "1024",
+  "memory": "2048",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::123456789012:role/race-strategy-task-execution",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/race-strategy-ingest",
+  "containerDefinitions": [
+    {
+      "name": "pipeline",
+      "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/race-strategy-pipeline:0.4.0",
+      "essential": true,
+      "environment": [
+        {
+          "name": "AWS_DEFAULT_REGION",
+          "value": "us-east-1"
+        },
+        {
+          "name": "MYSQL_HOST",
+          "value": "your-db.xxxxxxxxxxxx.us-east-1.rds.amazonaws.com"
+        },
+        {
+          "name": "MYSQL_PORT",
+          "value": "3306"
+        },
+        {
+          "name": "MYSQL_DATABASE",
+          "value": "f1"
+        },
+        {
+          "name": "DB_SECRET_ID",
+          "value": "arn:aws:secretsmanager:us-east-1:123456789012:secret:rds!db-EXAMPLE"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/race-strategy-pipeline",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "pipeline"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "key": "project",
+      "value": "race-strategy"
+    }
+  ]
+}

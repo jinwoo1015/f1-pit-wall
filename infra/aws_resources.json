@@ -1,0 +1,30 @@
+{
+  "_comment": "AWS resources for the Race Strategy Analyzer: the names actually deployed in AWS (checked 2026-12-03). {account_id}, if used in a name, is filled in from the caller identity. Read by infra/aws_readiness_check.py and infra/teardown.py.",
+  "region": "us-east-1",
+  "tag": {"key": "project", "value": "race-strategy"},
+  "s3_bronze_bucket": "your-f1-bucket",
+  "ecr_repository": "race-strategy-app",
+  "rds_instance": "final-project-rds",
+  "dynamodb_table": "f1-lap-leaderboard",
+  "ecs_cluster": "race-strategy",
+  "ecs_service": "race-strategy-app",
+  "secret_rds": "rds!db-EXAMPLE",
+  "iam_roles": {
+    "ingest pipeline (ECS task: writes S3 bronze, RDS, DynamoDB)": "race-strategy-ingest",
+    "ECS task execution (pulls image, writes logs)": "race-strategy-task-execution",
+    "ECS task / app (reads RDS secret, queries DynamoDB)": "race-strategy-app-task",
+    "GitHub Actions deploy (OIDC)": "race-strategy-github-deploy",
+    "weekly schedule (EventBridge: starts the pipeline task)": "race-strategy-events"
+  },
+  "github_oidc_provider": "token.actions.githubusercontent.com",
+  "log_group": "/ecs/race-strategy-app",
+  "budget": "My Monthly Cost Budget",
+  "account_id": "123456789012",
+  "ecr_pipeline_repository": "race-strategy-pipeline",
+  "pipeline_task_family": "race-strategy-pipeline",
+  "app_task_family": "race-strategy-app",
+  "log_group_pipeline": "/ecs/race-strategy-pipeline",
+  "alarm_prefix": "race-strategy-",
+  "security_groups": ["race-strategy-pipeline", "race-strategy-app-sg"],
+  "schedule_rule": "race-strategy-weekly-refresh"
+}

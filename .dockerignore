@@ -1,0 +1,10 @@
+.git
+app
+archive
+data
+docs
+reports
+tests
+**/__pycache__
+*.pyc
+.pytest_cache
