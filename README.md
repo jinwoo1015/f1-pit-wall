@@ -16,31 +16,103 @@ Pit Wall is a Formula 1 dashboard built on an AWS data pipeline, using 93 races 
 > keeps working after the course's AWS resources are shut down. The project itself was built and run on the full
 > AWS architecture below. The demo shows the same four pages, with the data frozen at that date.
 
-## Architecture (the full system)
+## The data pipeline, end to end
+
+Every Monday an EventBridge rule starts the pipeline as an ECS Fargate task. It pulls the new race from the APIs,
+lands it in S3, rebuilds the warehouse in RDS, retrains the odds, and publishes what the app reads.
 
 ```mermaid
-flowchart LR
-  API[Jolpica and OpenF1 APIs] --> ING[Ingest and model pipeline<br/>ECS Fargate task, image in ECR]
-  EB[EventBridge rule<br/>every Monday] --> ING
-  ING --> S3B[(S3 bronze<br/>raw API JSON)]
-  ING --> RDS[(RDS MySQL<br/>silver 3NF and gold star schema)]
-  ING --> DDB[(DynamoDB<br/>lap-by-lap leaderboard)]
-  ING --> S3D[(S3 derived<br/>podium odds, Fan Hub file)]
-  RDS --> APP[FastAPI]
-  DDB --> APP
-  S3D --> APP
-  APP --> WEB[React dashboard]
+flowchart TB
+  subgraph SRC["Sources"]
+    J["Jolpica F1 API<br/>results, laps, pit stops, qualifying"]
+    O["OpenF1 API<br/>tyre stints, weather, race control"]
+  end
+
+  subgraph RUN["Orchestration: every Monday, 14:00 UTC"]
+    EB["EventBridge rule"] --> ECS["ECS Fargate task<br/>weekly.py, container image in ECR"]
+  end
+
+  subgraph L1["1. Ingest"]
+    PULL["Incremental pull<br/>only completed rounds not yet in bronze"]
+  end
+
+  subgraph L2["2. Bronze: S3"]
+    B1[("bronze/<br/>raw API JSON, append-only,<br/>source URL, licence, access time")]
+    B2[("bronze_history/<br/>snapshots a pull replaced")]
+  end
+
+  subgraph L3["3. Silver: RDS MySQL"]
+    S1[("16 tables in 3NF")]
+    DQ[("dq_rejection<br/>rows that fail checks, by run id")]
+  end
+
+  subgraph L4["4. Gold: RDS MySQL"]
+    G1[("Star schema<br/>8 dimensions, 4 facts")]
+  end
+
+  subgraph L5["5. Features and models"]
+    F["Driver and team form features"]
+    M1["LightGBM podium odds<br/>walk-forward, priced pre-race"]
+    M2["Tyre degradation and<br/>safety-car pit-stop simulator"]
+  end
+
+  subgraph L6["6. Serving"]
+    D1[("DynamoDB<br/>one item per race per lap")]
+    D2[("S3 derived/<br/>odds, insights, Fan Hub JSON,<br/>run manifest")]
+  end
+
+  subgraph L7["7. App"]
+    API["FastAPI"] --> WEB["React dashboard"]
+    DEMO["Static demo<br/>GitHub Pages"]
+  end
+
+  J --> PULL
+  O --> PULL
+  ECS --> PULL
+  PULL --> B1
+  B1 -.->|"archive before overwrite"| B2
+  PULL -->|"laps"| D1
+  B1 -->|"parse"| S1
+  S1 -.->|"rejected rows"| DQ
+  S1 -->|"model"| G1
+  G1 --> F --> M1
+  G1 --> M2
+  M1 --> D2
+  M2 --> D2
+  G1 --> API
+  D1 --> API
+  D2 --> API
+  API -.->|"export_demo.py snapshot"| DEMO
+
+  classDef s3 stroke:#e8a317,stroke-width:2px
+  classDef rds stroke:#3b82f6,stroke-width:2px
+  classDef ddb stroke:#a855f7,stroke-width:2px
+  classDef aws stroke:#d50a0a,stroke-width:2px
+  class B1,B2,D2 s3
+  class S1,DQ,G1 rds
+  class D1 ddb
+  class EB,ECS aws
 ```
 
-| Layer | Where | What it holds |
-|---|---|---|
-| Ingest | ECS Fargate, started weekly by EventBridge | Pulls only the completed rounds that are not yet in S3, then rebuilds the layers below |
-| Bronze | S3 | Raw API JSON, append-only, with source URL, licence and access time |
-| Silver | RDS MySQL | 16 tables in 3NF; rows that fail data-quality checks are logged, not dropped silently |
-| Gold | RDS MySQL | Star schema: 8 dimensions, 4 facts |
-| Serving | DynamoDB | One item per race per lap, for the race replay |
-| Models | Pipeline, written to S3 `derived/` | LightGBM podium model; pit-stop simulator with safety-car risk |
-| App | FastAPI and React (Recharts) | Reads RDS, DynamoDB and S3; each answer in plain words first, details on demand |
+Outlines: amber is S3, blue is RDS MySQL, purple is DynamoDB, red is the AWS scheduling and compute.
+
+What makes it more than a script:
+
+- **Incremental.** Each run pulls only the completed rounds that are not yet in bronze. A week without a race
+  exits cleanly, and a result Jolpica hasn't published yet is picked up the next week
+  ([src/ingest/weekly.py](src/ingest/weekly.py)).
+- **Replayable.** Bronze is append-only: a season file that a pull replaces is first archived under
+  `bronze_history/`, so silver and gold can always be rebuilt from the raw archive.
+- **Checked.** Rows that fail parsing or loading go to a `dq_rejection` table tagged with the run id instead of
+  being dropped, and the official standings are checked against the points computed from results.
+- **Observable.** Each run writes a `_run.json` manifest with step timings and row counts. A failed step stops the
+  run with exit code 1, and the manifest names the step ([src/ingest/derived.py](src/ingest/derived.py)).
+- **Least privilege.** The EventBridge role can only start the pipeline task, the database password comes from
+  Secrets Manager, and the app's read policy covers only `derived/` ([infra/iam/](infra/iam/)).
+- **No look-ahead.** The podium odds are walk-forward: each race is priced only with data from before it
+  ([tests/test_no_leakage.py](tests/test_no_leakage.py)).
+- **Reproducible and disposable.** The same container code runs on a laptop (`derived.py --local`), and
+  [infra/teardown.py](infra/teardown.py) removes the project's AWS resources. 211 Python tests run without AWS.
 
 On the 2026 races, which were held out for testing, the podium model scores a log loss of 0.1895. Predicting from
 the starting grid alone scores 0.2269, so the model is 16.5% better ([reports/04_model_eval.md](reports/04_model_eval.md)).
@@ -65,7 +137,7 @@ npm --prefix web run preview -- --mode demo  # check it at http://localhost:5181
 
 ## Team and credits
 
-Built by Jinwoo Choi, Eddie Huang and Obaro Erigha as a team project for a cloud-native data engineering course
+Built by Jinwoo Choi, Eddie Huang, Obaro Erigha and Shichen Li as a team project for a cloud-native data engineering course
 at the University of Chicago (fall 2026). This public copy is a cleaned snapshot of the team's private repository:
 AWS account, network and secret identifiers are replaced with placeholders such as `123456789012` and
 `your-f1-bucket`.
