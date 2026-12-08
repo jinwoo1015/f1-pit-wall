@@ -102,7 +102,7 @@ degradation and the strategy reports were rebuilt. The model features changed on
 (< 1e-13), so the models were not retrained then. They have since been retrained on 92 races with sprint points
 in the standings features (`reports/04_model_eval.md`).
 
-## Limits to state in the presentation
+## Known limits
 - 92 races in total (79 dry) and 3–4 per circuit: per-circuit numbers are indicative, which is why every result carries n and
   intervals and blends thin circuits with the overall pattern.
 - The strategy simulator models tyre degradation and pit losses, not traffic, track position or tyre warm-up.

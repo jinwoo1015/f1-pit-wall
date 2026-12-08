@@ -3,7 +3,7 @@
 Owner: Obaro Erigha (data modeling). Physical DDL: [`sql/schema.sql`](../sql/schema.sql) (silver, 3NF) and
 [`sql/gold_schema.sql`](../sql/gold_schema.sql) (gold, dimensional). Non-relational model:
 [`docs/dynamodb_design.md`](dynamodb_design.md). Diagrams below are Mermaid (GitHub renders them; paste into
-mermaid.live to export images for slides).
+mermaid.live to export images).
 
 | Layer | Store | Built by | Shape |
 |---|---|---|---|

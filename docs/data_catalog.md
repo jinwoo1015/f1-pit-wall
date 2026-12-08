@@ -22,8 +22,8 @@ is shared by the team.
 | Access date | Recorded per file in `_meta.accessed_at`; summary in [DATA_FRESHNESS.md](../reports/DATA_FRESHNESS.md) | Same |
 | Reliability | Volunteer-run, no uptime or correctness guarantee | Community-run, unofficial |
 
-**Our use complies:** this is non-commercial university coursework. We credit both sources in the app and the
-slides (CC BY-NC-SA requires attribution), and any data we pass on, such as exports in the submission package, stays
+**Our use complies:** this is a non-commercial project. We credit both sources in the app and in this repository
+(CC BY-NC-SA requires attribution), and any data we pass on, such as the demo snapshot in `web/demo/`, stays
 under CC BY-NC-SA 4.0 (ShareAlike). Neither project, nor ours, is affiliated with Formula 1, the FIA or Formula One
 Management; F1 and FORMULA ONE are trademarks of Formula One Licensing B.V.
 
@@ -34,7 +34,7 @@ Sensitivity scale (as in the data model): **Public** · **Personal — public fi
 
 | Dataset | Store | Produced by | Sensitivity | Retention | Encryption at rest |
 |---|---|---|---|---|---|
-| Bronze: raw API responses, unchanged, with `_meta` (source URL, licence, access time) | S3 `your-f1-bucket/bronze/` (2,050 files, 75 MB) | `f1_ingest.py`, `fetch_extras.py`, `weekly.py` | Personal — public figure (driver names, birth dates as published) | Append-only for the life of the project; deleted by `infra/teardown.py` after grading | S3 default encryption (SSE-S3) |
+| Bronze: raw API responses, unchanged, with `_meta` (source URL, licence, access time) | S3 `your-f1-bucket/bronze/` (2,050 files, 75 MB) | `f1_ingest.py`, `fetch_extras.py`, `weekly.py` | Personal — public figure (driver names, birth dates as published) | Append-only for the life of the project; deleted by `infra/teardown.py` when the project is retired | S3 default encryption (SSE-S3) |
 | Bronze history: season-level snapshots replaced by a newer pull | S3 `…/bronze_history/retrieved=<date>/` | `weekly.py` (archives before each pull) | As bronze | As bronze | SSE-S3 |
 | Silver: 3NF, 16 tables | RDS MySQL 8.4 `final-project-rds`, database `f1` | `backfill_rds.py` (from bronze) | Public / Personal — public figure; `driver.date_of_birth` Personal — minimise | Rebuilt weekly from bronze; deleted at teardown | RDS storage encrypted (KMS) |
 | Gold: star schema, 8 dimensions + 4 facts | RDS, database `f1` | `backfill_rds.py` via `build_gold.py` | Public / Personal — public figure; **no date of birth** | Rebuilt weekly; deleted at teardown | RDS storage encrypted |
@@ -45,7 +45,7 @@ Sensitivity scale (as in the data model): **Public** · **Personal — public fi
 | Pipeline and app logs | CloudWatch `/ecs/race-strategy-pipeline`, `/ecs/race-strategy-app` | ECS tasks | Internal (no credentials or row data logged) | 14 days (pipeline), 7 days (app) | CloudWatch default |
 | Container images | ECR `race-strategy-pipeline` (immutable tags), `race-strategy-app` | Docker builds | Internal (code only, no data or secrets) | Until teardown | AES-256; scanned on push |
 | Database credentials | Secrets Manager, RDS-managed secret `rds!db-0b47…` | RDS | **Secret** | Rotated by RDS | KMS key |
-| Local working copies | `data/` on team laptops (git-ignored, never committed) | Local runs | As the stores above | Deleted at the end of the course | Device encryption |
+| Local working copies | `data/` on team laptops (git-ignored, never committed) | Local runs | As the stores above | Deleted when the project is retired | Device encryption |
 
 ## 3. Refresh policy
 

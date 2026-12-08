@@ -43,8 +43,8 @@ not conflict. To promote (one small PR once those are merged):
   sprint weekends) so the Lambda path and the batch path stay identical.
 
 ## Proposed next (not built in this pass)
-Ranked by value for the demo and the graded criteria, lowest risk first.
-1. **Promote the extension tables** (above). Touches the relational-model criterion directly.
+Ranked by value for the dashboard, lowest risk first.
+1. **Promote the extension tables** (above). Strengthens the relational model directly.
 2. **Energy-limited straights (2026).** The speed-trap / lap-time correlation flipped from negative (2023–2025:
    fast cars were slower on the straights, i.e. downforce won) to positive in 2026. With OpenF1 `car_data` for a few
    2026 races, speed traces along the main straight would show whether cars "clip" (lose speed before the braking

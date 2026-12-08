@@ -1,4 +1,4 @@
-"""Tear down every AWS resource of the Race Strategy Analyzer: the cleanup command to run after grading.
+"""Tear down every AWS resource of the Race Strategy Analyzer: the cleanup command to run when the project is retired.
 
 Dry run by default: it lists what exists and would be deleted, and changes nothing. Pass --yes to delete.
 It refuses to run unless the credentials belong to the account in infra/aws_resources.json (account_id), so a

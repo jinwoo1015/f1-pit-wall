@@ -48,7 +48,7 @@ LOG = logging.getLogger("f1_ingest")
 JOLPICA_BASE = "https://api.jolpi.ca/ergast/f1"
 OPENF1_BASE = "https://api.openf1.org/v1"
 OPENF1_FIRST_SEASON = 2023
-USER_AGENT = "race-strategy-analyzer/1.0 (course project)"
+USER_AGENT = "race-strategy-analyzer/1.0 (non-commercial F1 analysis)"
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "sql" / "schema.sql"
 
 # --------------------------------------------------------------------------------------
