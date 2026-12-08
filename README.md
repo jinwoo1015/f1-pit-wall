@@ -5,9 +5,9 @@ Pit Wall is a Formula 1 dashboard built on an AWS data pipeline, using 93 races 
 - finds the best pit-stop plan for each circuit, allowing for safety cars
 - replays every race lap by lap
 
-[![Pit Wall in 20 seconds: click to play the video](docs/media/pit-wall-launch.jpg)](docs/media/pit-wall-launch.mp4)
+[![A 20-second tour of the Pit Wall dashboard](docs/media/pit-wall-launch.gif)](docs/media/pit-wall-launch.mp4)
 
-*A 20-second tour of the dashboard (click the image to play the video).*
+*A 20-second tour of the dashboard. Click it to watch the video with sound.*
 
 **Live demo:** [jinwoo1015.github.io/f1-pit-wall](https://jinwoo1015.github.io/f1-pit-wall/)
 
