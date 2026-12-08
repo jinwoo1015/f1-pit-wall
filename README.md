@@ -13,7 +13,7 @@ Pit Wall is a Formula 1 dashboard built on an AWS data pipeline, using 93 races 
 
 > **About the demo.** The live demo is a static snapshot of the dashboard. Every answer the API gave on
 > 2026-12-08 is saved as a JSON file and served by GitHub Pages, so it needs no server and no cloud account, and it
-> keeps working after the course's AWS resources are shut down. The project itself was built and run on the full
+> keeps working after the AWS resources are shut down. The project itself was built and run on the full
 > AWS architecture below. The demo shows the same four pages, with the data frozen at that date.
 
 ## The data pipeline, end to end
@@ -137,8 +137,7 @@ npm --prefix web run preview -- --mode demo  # check it at http://localhost:5181
 
 ## Team and credits
 
-Built by Jinwoo Choi, Eddie Huang, Obaro Erigha and Shichen Li as a team project for a cloud-native data engineering course
-at the University of Chicago (fall 2026). This public copy is a cleaned snapshot of the team's private repository:
+Built by Jinwoo Choi, Eddie Huang, Obaro Erigha and Shichen Li. This public copy is a cleaned snapshot of the team's private repository:
 AWS account, network and secret identifiers are replaced with placeholders such as `123456789012` and
 `your-f1-bucket`.
 
